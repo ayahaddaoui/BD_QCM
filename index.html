@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Plateforme QCM BDII – 100 Questions (PDF1 à PDF6)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#0f172a;color:#e5e7eb;margin:0}
+header{background:#020617;padding:20px;text-align:center}
+header h1{color:#38bdf8;margin:0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:15px;background:#020617;border-top:1px solid #1e293b}
+nav button{background:#1e293b;color:#e5e7eb;border:none;padding:10px 14px;border-radius:8px;cursor:pointer}
+nav button.active{background:#38bdf8;color:#020617}
+.container{max-width:1000px;margin:20px auto;padding:20px;background:#020617;border-radius:12px}
+.question{border-bottom:1px solid #1e293b;padding:15px 0}
+.question h3{margin:0 0 10px 0}
+.options label{display:block;padding:8px;border:1px solid #1e293b;border-radius:6px;margin-bottom:6px;cursor:pointer}
+.options label:hover{background:#1e293b}
+button#corriger{display:block;margin:20px auto;background:#38bdf8;color:#020617;border:none;padding:12px 25px;border-radius:10px;font-size:16px;cursor:pointer}
+.result{margin-top:20px;padding:15px;border:1px solid #1e293b;border-radius:10px}
+.correct{color:#22c55e}
+.wrong{color:#ef4444}
+footer{text-align:center;color:#64748b;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>QCM Base de Données Avancées (BDII)</h1>
+<p>100 Questions • PDF1 → PDF6 • Entraînement + Correction</p>
+</header>
+
+<nav>
+<button onclick="loadPdf('pdf1')" class="active">PDF1 (17 Q)</button>
+<button onclick="loadPdf('pdf2')">PDF2 (17 Q)</button>
+<button onclick="loadPdf('pdf3')">PDF3 (17 Q)</button>
+<button onclick="loadPdf('pdf4')">PDF4 (16 Q)</button>
+<button onclick="loadPdf('pdf5')">PDF5 (16 Q)</button>
+<button onclick="loadPdf('pdf6')">PDF6 (17 Q)</button>
+</nav>
+
+<div class="container" id="quiz"></div>
+<button id="corriger" onclick="corriger()">Corriger</button>
+<div class="container result" id="result"></div>
+
+<footer>Plateforme QCM BDII – Total : 100 QCM</footer>
+
+<script>
+const data = {
+// PDF1 – SQL / LDD / LMD (17)
+pdf1:[
+{q:"CREATE TABLE appartient au :",o:["LMD","LDD","TCL","DCL"],a:1},
+{q:"ALTER TABLE sert à :",o:["Supprimer","Modifier structure","Insérer","Lire"],a:1},
+{q:"DROP TABLE fait quoi ?",o:["Vide table","Supprime table","Supprime lignes","Commit"],a:1},
+{q:"INSERT appartient au :",o:["LDD","LMD","DCL","TCL"],a:1},
+{q:"DELETE sans WHERE :",o:["Erreur","Supprime tout","Rien","Commit"],a:1},
+{q:"PRIMARY KEY garantit :",o:["UNIQUE","NOT NULL","UNIQUE+NOT NULL","Index"],a:2},
+{q:"FOREIGN KEY référence :",o:["Index","Table","Clé primaire","Vue"],a:2},
+{q:"CHECK permet :",o:["Relation","Condition","Index","Vue"],a:1},
+{q:"UNIQUE autorise :",o:["Doublons","Un seul NULL","Plusieurs NULL","Aucun NULL"],a:2},
+{q:"NOT NULL empêche :",o:["Doublon","NULL","Index","Vue"],a:1},
+{q:"SELECT DISTINCT :",o:["Trie","Supprime doublons","Groupe","Filtre"],a:1},
+{q:"ORDER BY sert à :",o:["Filtrer","Trier","Grouper","Joindre"],a:1},
+{q:"GROUP BY est utilisé avec :",o:["WHERE","ORDER","Fonctions agrégées","JOIN"],a:2},
+{q:"COUNT(*) retourne :",o:["Somme","Moyenne","Nombre lignes","Max"],a:2},
+{q:"AVG calcule :",o:["Total","Moyenne","Max","Min"],a:1},
+{q:"HAVING filtre :",o:["Avant GROUP","Après GROUP","Colonnes","Tables"],a:1},
+{q:"JOIN sert à :",o:["Créer","Relier tables","Supprimer","Indexer"],a:1}
+],
+// PDF2 – Vues / Droits (17)
+pdf2:[
+{q:"Une vue est :",o:["Table","Requête stockée","Index","Trigger"],a:1},
+{q:"CREATE VIEW stocke :",o:["Données","Définition","Index","Logs"],a:1},
+{q:"DROP VIEW supprime :",o:["Données","Définition","Utilisateur","Schéma"],a:1},
+{q:"Une vue simple est modifiable si :",o:["JOIN","Agrégat","Une seule table","GROUP"],a:2},
+{q:"GRANT permet :",o:["Créer table","Donner privilèges","Commit","Rollback"],a:1},
+{q:"REVOKE sert à :",o:["Donner","Retirer droits","Créer rôle","Supprimer table"],a:1},
+{q:"DCL signifie :",o:["Manipulation","Contrôle","Définition","Transaction"],a:1},
+{q:"Privilège SELECT permet :",o:["Insérer","Lire","Supprimer","Modifier"],a:1},
+{q:"Privilège UPDATE permet :",o:["Lire","Modifier","Supprimer","Créer"],a:1},
+{q:"WITH GRANT OPTION permet :",o:["Lire","Redonner droit","Commit","Créer"],a:1},
+{q:"Un rôle est :",o:["Utilisateur","Vue","Ensemble de privilèges","Index"],a:2},
+{q:"GRANT role TO user :",o:["Incorrect","Correct","Supprime","Commit"],a:1},
+{q:"PUBLIC représente :",o:["Un user","Tous les users","Un rôle","Un schéma"],a:1},
+{q:"REVOKE ALL FROM user :",o:["Ajoute","Supprime droits","Commit","Erreur"],a:1},
+{q:"Vue sécurisée sert à :",o:["Cacher colonnes","Indexer","Joindre","Supprimer"],a:0},
+{q:"CREATE OR REPLACE VIEW :",o:["Erreur","Met à jour","Supprime","Commit"],a:1},
+{q:"DROP USER supprime :",o:["Vue","Utilisateur","Rôle","Table"],a:1}
+],
+// PDF3 – PL/SQL (17)
+pdf3:[
+{q:"PL/SQL est :",o:["Déclaratif","Procédural","OS","Réseau"],a:1},
+{q:"Bloc PL/SQL minimal contient :",o:["DECLARE","BEGIN-END","EXCEPTION","SELECT"],a:1},
+{q:"DECLARE sert à :",o:["Instructions","Variables","Exceptions","Boucles"],a:1},
+{q:":= est un opérateur :",o:["Comparaison","Affectation","Logique","Test"],a:1},
+{q:"IF THEN ELSE est :",o:["Boucle","Condition","Curseur","Exception"],a:1},
+{q:"LOOP permet :",o:["Condition","Répétition","Sélection","Test"],a:1},
+{q:"WHILE LOOP s'exécute :",o:["1 fois","Tant que","Jamais","Après"],a:1},
+{q:"FOR i IN 1..5 fait :",o:["Erreur","5 itérations","Infini","1 itération"],a:1},
+{q:"SELECT INTO sert à :",o:["Afficher","Affecter variable","Supprimer","Créer"],a:1},
+{q:"Une procédure :",o:["Retourne valeur","Ne retourne pas","Vue","Index"],a:1},
+{q:"Une fonction :",o:["Ne retourne pas","Retourne valeur","Table","Trigger"],a:1},
+{q:"CREATE PROCEDURE crée :",o:["Vue","Procédure","Trigger","Index"],a:1},
+{q:"CREATE FUNCTION crée :",o:["Fonction","Vue","Procédure","Table"],a:0},
+{q:"Paramètre IN est :",o:["Entrée","Sortie","Entrée/Sortie","Global"],a:0},
+{q:"Paramètre OUT est :",o:["Entrée","Sortie","Local","Global"],a:1},
+{q:"%TYPE sert à :",o:["Copier valeur","Copier type","Indexer","Joindre"],a:1},
+{q:"%ROWTYPE correspond à :",o:["Colonne","Ligne","Table","Vue"],a:1}
+],
+// PDF4 – Exceptions (16)
+pdf4:[
+{q:"Une exception est :",o:["Erreur","Table","Vue","Index"],a:0},
+{q:"EXCEPTION est un bloc :",o:["Optionnel","Obligatoire","Interdit","Automatique"],a:0},
+{q:"NO_DATA_FOUND se produit quand :",o:["Plusieurs lignes","Aucune ligne","Insert","Commit"],a:1},
+{q:"TOO_MANY_ROWS se produit quand :",o:["0 ligne","1 ligne","Plusieurs lignes","Insert"],a:2},
+{q:"WHEN OTHERS capture :",o:["Une","Toutes","Aucune","Système"],a:1},
+{q:"WHEN OTHERS doit être :",o:["Premier","Dernier","Au milieu","Optionnel"],a:1},
+{q:"RAISE déclenche :",o:["Boucle","Exception","Commit","Rollback"],a:1},
+{q:"RAISE_APPLICATION_ERROR permet :",o:["Erreur perso","Insert","Update","Select"],a:0},
+{q:"Codes RAISE_APP_ERROR :",o:["-1 à -99","-20000 à -20999","0 à 100","100 à 200"],a:1},
+{q:"SQLCODE retourne :",o:["Message","Code","Table","Vue"],a:1},
+{q:"SQLERRM retourne :",o:["Code","Message","Table","Vue"],a:1},
+{q:"Exception prédéfinie est :",o:["Utilisateur","Système","Vue","Index"],a:1},
+{q:"Exception utilisateur est :",o:["Système","Déclarée","Auto","Interdite"],a:1},
+{q:"DECLARE exception e; est :",o:["Syntaxe valide","Invalide","Trigger","Vue"],a:0},
+{q:"WHEN e THEN est :",o:["Gestion","Déclaration","Boucle","Test"],a:0},
+{q:"Unhandled exception provoque :",o:["Ignore","Erreur","Commit","Select"],a:1}
+],
+// PDF5 – Curseurs (16)
+pdf5:[
+{q:"Un curseur sert à :",o:["Table","Parcourir résultats","Vue","Index"],a:1},
+{q:"OPEN curseur :",o:["Lit","Ouvre","Ferme","Supprime"],a:1},
+{q:"FETCH fait :",o:["Ouvre","Lit ligne","Ferme","Crée"],a:1},
+{q:"CLOSE fait :",o:["Lit","Ferme","Ouvre","Insert"],a:1},
+{q:"Ordre correct :",o:["FETCH-OPEN","OPEN-FETCH-CLOSE","CLOSE-OPEN","FETCH-CLOSE"],a:1},
+{q:"Curseur implicite est utilisé par :",o:["SELECT","INSERT","UPDATE","Toutes"],a:3},
+{q:"Curseur explicite est déclaré par :",o:["DECLARE","BEGIN","EXCEPTION","END"],a:0},
+{q:"FOR curseur :",o:["Manuel","Automatique","Interdit","Erreur"],a:1},
+{q:"%FOUND signifie :",o:["Ligne trouvée","Fin","Erreur","Null"],a:0},
+{q:"%NOTFOUND signifie :",o:["Trouvée","Non trouvée","Erreur","Commit"],a:1},
+{q:"%ROWCOUNT retourne :",o:["Valeur","Nb lignes","Colonne","Table"],a:1},
+{q:"FOR UPDATE sert à :",o:["Lire","Verrouiller","Supprimer","Créer"],a:1},
+{q:"WHERE CURRENT OF permet :",o:["Modifier ligne","Modifier table","Créer","Commit"],a:0},
+{q:"Curseur paramétré :",o:["Sans param","Avec param","Interdit","Auto"],a:1},
+{q:"OPEN c(p) signifie :",o:["Erreur","Ouvrir avec param","Fermer","Créer"],a:1},
+{q:"Curseur explicite est :",o:["Auto","Contrôlé","Système","Index"],a:1}
+],
+// PDF6 – Triggers (17)
+pdf6:[
+{q:"Un trigger est :",o:["Manuel","Automatique","Vue","Index"],a:1},
+{q:"Un trigger se déclenche sur :",o:["SELECT","INSERT","CONNECT","COMMIT"],a:1},
+{q:"BEFORE INSERT signifie :",o:["Avant","Après","Pendant","Jamais"],a:0},
+{q:"AFTER UPDATE signifie :",o:["Avant","Après","Pendant","Jamais"],a:1},
+{q:"Trigger ROW est exécuté :",o:["Par instruction","Par ligne","Par table","Par session"],a:1},
+{q:"Trigger STATEMENT est exécuté :",o:["Par ligne","Par instruction","Par colonne","Par clé"],a:1},
+{q:"FOR EACH ROW signifie :",o:["Instruction","Chaque ligne","Table","Vue"],a:1},
+{q:":NEW représente :",o:["Ancienne","Nouvelle","Table","Vue"],a:1},
+{q:":OLD représente :",o:["Nouvelle","Ancienne","Index","Vue"],a:1},
+{q:":NEW et :OLD utilisés dans :",o:["Procédures","Fonctions","Triggers","Vues"],a:2},
+{q:"Trigger peut être :",o:["BEFORE","AFTER","INSTEAD OF","Toutes"],a:3},
+{q:"INSTEAD OF est utilisé avec :",o:["Tables","Vues","Index","Users"],a:1},
+{q:"DROP TRIGGER fait :",o:["Supprime","Désactive","Commit","Rollback"],a:0},
+{q:"ALTER TRIGGER DISABLE :",o:["Supprime","Désactive","Active","Erreur"],a:1},
+{q:"Un trigger peut appeler :",o:["Procédure","Fonction","Les deux","Aucun"],a:2},
+{q:"Trigger évite :",o:["Contrôle","Règles métier","Sécurité","Stockage"],a:1},
+{q:"Un trigger est stocké dans :",o:["Client","SGBD","OS","Navigateur"],a:1}
+]
+};
+
+let current='pdf1';
+let questions=[];
+
+function loadPdf(pdf){
+ current=pdf;
+ questions=data[pdf];
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ event.target.classList.add('active');
+ render();
+}
+
+function render(){
+ const quiz=document.getElementById('quiz');
+ quiz.innerHTML='';
+ questions.forEach((q,i)=>{
+  quiz.innerHTML+=`<div class='question'><h3>Q${i+1}. ${q.q}</h3><div class='options'>${q.o.map((op,j)=>`<label><input type='radio' name='q${i}' value='${j}'> ${op}</label>`).join('')}</div></div>`;
+ });
+ document.getElementById('result').innerHTML='';
+}
+
+function corriger(){
+ let score=0;
+ let res='';
+ questions.forEach((q,i)=>{
+  const sel=document.querySelector(`input[name=q${i}]:checked`);
+  if(sel && parseInt(sel.value)===q.a){score++;res+=`<p class='correct'>✔ Q${i+1} Bonne réponse</p>`}
+  else{res+=`<p class='wrong'>✘ Q${i+1} Mauvaise réponse</p>`}
+ });
+ res+=`<h3>Score : ${score} / ${questions.length}</h3>`;
+ document.getElementById('result').innerHTML=res;
+}
+
+questions=data.pdf1;
+render();
+</script>
+</body>
+</html>
